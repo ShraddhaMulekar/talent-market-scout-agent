@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from jobs_tool import search_jobs
+from job_cleaner import clean_job
 
 load_dotenv()
 
@@ -33,7 +34,11 @@ if job_results.get("error"):
     print("Error:", job_results["error"])
 else:
     for job in job_results.get("results", []):
-        print("Job Title:", job.get("title"))
-        print("Company:", job.get("company", {}).get("display_name"))
-        print("Location:", job.get("location", {}).get("display_name"))
+        cleaned_job = clean_job(job)
+
+        print("Job Title:", cleaned_job["title"])
+        print("Company:", cleaned_job["company"])
+        print("Location:", cleaned_job["location"])
+        print("Minimum Salary:", cleaned_job["salary_min"])
+        print("Maximum Salary:", cleaned_job["salary_max"])
         print("--------------------")
