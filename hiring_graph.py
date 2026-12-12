@@ -1,5 +1,7 @@
 from state import HiringState
 from langgraph.graph import StateGraph, START, END
+from langgraph.types import interrupt, Command
+from langgraph.checkpoint.memory import MemorySaver
 
 def receive_hiring_request(state: HiringState):
     print("Received hiring request...")
@@ -26,10 +28,16 @@ def decide_next_step(state: HiringState):
     return "ask_questions"
 
 def ask_clarification(state: HiringState):
-    print("Your hiring request is incomplete.")
-    print("Please provide the missing job role or location.")
+    answer = interrupt(
+        "Your hiring request is incomplete. Please provide the missing location."
+    )
 
-    return {}
+    print("Human's answer:", answer)
+
+    return {
+        "location": answer,
+        "is_clear": True
+    }
 
 builder = StateGraph(HiringState)
 builder.add_node("receive_request", receive_hiring_request)
@@ -49,19 +57,30 @@ builder.add_conditional_edges(
 
 builder.add_edge("ask_clarification", END)
 
-graph = builder.compile()
+memory = MemorySaver()
 
-result = graph.invoke({
-    "job_role": "Data Analyst",
-    "location": "Bangalore",
-    "experience": "2 years"
-})
+graph = builder.compile(checkpointer=memory)
+
+config = {
+    "configurable": {
+        "thread_id": "hiring-session-1"
+    }
+}
+
+result = graph.invoke(
+    {
+        "job_role": "Data Analyst",
+        "location": "",
+        "experience": "2 years"
+    },
+    config=config
+)
+
+print("Paused Result:", result)
+
+result = graph.invoke(
+    Command(resume="Bangalore"),
+    config=config
+)
 
 print("Final State:", result)
-
-print("Decision:", decide_next_step({
-    "job_role": "Data Analyst",
-    "location": "Bangalore",
-    "experience": "2 years",
-    "is_clear": True
-}))
