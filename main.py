@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
+from jobs_tool import search_jobs
 
 load_dotenv()
 
@@ -11,6 +12,29 @@ llm = ChatGoogleGenerativeAI(
     google_api_key=api_key
 )
 
+llm_with_tools = llm.bind_tools([search_jobs])
+
+response = llm_with_tools.invoke(
+    "Find developer jobs in Pune using the search_jobs tool."
+)
+
+print("Tool Calls:", response.tool_calls)
+
+# Get the tool call requested by Gemini
+tool_call = response.tool_calls[0]
+
+# Execute the Adzuna search
+job_results = search_jobs.invoke(tool_call["args"])
+
+# Display the results
+print("Total Jobs Found:", job_results.get("count"))
+
+for job in job_results.get("results", []):
+    print("Job Title:", job.get("title"))
+    print("Company:", job.get("company", {}).get("display_name"))
+    print("Location:", job.get("location", {}).get("display_name"))
+    print("--------------------")
+    
 response = llm.invoke("Say hello in one sentence.")
 
 print(response.content)
