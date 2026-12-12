@@ -85,20 +85,30 @@ config = {
     }
 }
 
+print("\n--- Talent Market Scout Agent ---")
+
+job_role = input("Enter job role: ")
+location = input("Enter location: ")
+experience = input("Enter experience: ")
+
 result = graph.invoke(
     {
-        "job_role": "Data Analyst",
-        "location": "",
-        "experience": "2 years"
+        "job_role": job_role,
+        "location": location,
+        "experience": experience
     },
     config=config
 )
 
 print("Paused Result:", result)
 
-result = graph.invoke(
-    Command(resume="Bangalore"),
-    config=config
-)
+while "__interrupt__" in result:
+
+    answer = input("Your answer: ")
+
+    result = graph.invoke(
+        Command(resume=answer),
+        config=config
+    )
 
 print("Final State:", result)
