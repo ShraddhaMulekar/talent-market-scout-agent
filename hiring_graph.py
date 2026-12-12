@@ -35,30 +35,40 @@ def ask_clarification(state: HiringState):
     location = (state.get("location") or "").strip()
 
     if not job_role and not location:
+
         answer = interrupt(
             "Please provide job role and location, separated by a comma."
         )
+
+        while "," not in answer:
+            answer = interrupt(
+                "Invalid format. Please enter both values separated by a comma."
+            )
 
         job_role, location = answer.split(",", 1)
 
         return {
             "job_role": job_role.strip(),
+            "location": location.strip()
         }
 
     elif not job_role:
+
         answer = interrupt("Please provide the job role.")
 
         return {
-            "job_role": answer.strip(),
+            "job_role": answer.strip()
         }
 
     else:
+
         answer = interrupt("Please provide the location.")
 
         return {
-            "location": answer.strip(),
+            "location": answer.strip()
         }
 
+    
 builder = StateGraph(HiringState)
 builder.add_node("receive_request", receive_hiring_request)
 builder.add_node("check_clarity", check_request_clarity)
