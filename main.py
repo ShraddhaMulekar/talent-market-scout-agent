@@ -1,1 +1,6 @@
-print("hello")
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+app_name = os.getenv("APP_NAME")
+print(f"Welcome to {app_name}!")
