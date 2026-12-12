@@ -10,9 +10,20 @@ def receive_hiring_request(state: HiringState):
 
     return {}
 
+def check_request_clarity(state: HiringState):
+    job_role = state.get("job_role")
+    location = state.get("location")
+
+    if job_role.strip() and location.strip():
+        return {"is_clear": True}
+    
+    return {"is_clear": False}
+
 builder = StateGraph(HiringState)
 builder.add_node("receive_request", receive_hiring_request)
+builder.add_node("check_clarity", check_request_clarity)
 builder.add_edge(START, "receive_request")
+builder.add_edge("receive_request", "check_clarity")
 builder.add_edge("receive_request", END)
 
 graph = builder.compile()
