@@ -1,11 +1,11 @@
 
-from typing import TypedDict
+from typing import TypedDict, NotRequired
 
 # Step 1: Define the structure of our State
 class HiringState(TypedDict):
     job_role: str
     location: str
-    experience: str
+    experience: NotRequired[str]
     is_clear: bool
 
 

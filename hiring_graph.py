@@ -3,12 +3,14 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
+import state
+
 def receive_hiring_request(state: HiringState):
     print("Received hiring request...")
 
     print(f"Job Role: {state['job_role']}")
     print(f"Location: {state['location']}")
-    print(f"Experience: {state['experience']}")
+    print(f"Experience: {state.get('experience', 'Not specified')}")
 
     return {}
 
@@ -87,15 +89,15 @@ config = {
 
 print("\n--- Talent Market Scout Agent ---")
 
-job_role = input("Enter job role: ")
-location = input("Enter location: ")
-experience = input("Enter experience: ")
+job_role = input("Enter job role: ").strip()
+location = input("Enter location: ").strip()
+experience = input("Enter experience (optional): ").strip()
 
 result = graph.invoke(
     {
         "job_role": job_role,
         "location": location,
-        "experience": experience
+        # "experience": experience
     },
     config=config
 )
