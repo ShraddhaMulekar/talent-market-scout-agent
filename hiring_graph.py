@@ -19,12 +19,35 @@ def check_request_clarity(state: HiringState):
     
     return {"is_clear": False}
 
+def decide_next_step(state: HiringState):
+    if state["is_clear"]:
+        return "continue"
+
+    return "ask_questions"
+
+def ask_clarification(state: HiringState):
+    print("Your hiring request is incomplete.")
+    print("Please provide the missing job role or location.")
+
+    return {}
+
 builder = StateGraph(HiringState)
 builder.add_node("receive_request", receive_hiring_request)
 builder.add_node("check_clarity", check_request_clarity)
+builder.add_node("ask_clarification", ask_clarification)
 builder.add_edge(START, "receive_request")
 builder.add_edge("receive_request", "check_clarity")
-builder.add_edge("receive_request", END)
+
+builder.add_conditional_edges(
+    "check_clarity",
+    decide_next_step,
+    {
+        "continue": END,
+        "ask_questions": "ask_clarification"
+    }
+)
+
+builder.add_edge("ask_clarification", END)
 
 graph = builder.compile()
 
@@ -35,3 +58,10 @@ result = graph.invoke({
 })
 
 print("Final State:", result)
+
+print("Decision:", decide_next_step({
+    "job_role": "Data Analyst",
+    "location": "Bangalore",
+    "experience": "2 years",
+    "is_clear": True
+}))
