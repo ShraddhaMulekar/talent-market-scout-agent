@@ -6,6 +6,7 @@ from job_cleaner import clean_job, remove_duplicate_jobs
 from job_variants import generate_job_variants
 from location_planner import plan_location
 from date_planner import plan_date_range
+from search_checker import check_enough_jobs
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -72,6 +73,10 @@ cleaned_jobs = [
 
 # Remove duplicate jobs
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+enough_jobs = check_enough_jobs(unique_jobs)
+
+print("Enough Jobs Found:", enough_jobs)
 
 print("\nJobs Retrieved:", len(all_jobs))
 print("Unique Jobs:", len(unique_jobs))
