@@ -13,12 +13,12 @@ def receive_hiring_request(state: HiringState):
     return {}
 
 def check_request_clarity(state: HiringState):
-    job_role = state.get("job_role")
-    location = state.get("location")
+    job_role = (state.get("job_role") or "").strip()
+    location = (state.get("location") or "").strip()
 
-    if job_role.strip() and location.strip():
+    if job_role and location:
         return {"is_clear": True}
-    
+
     return {"is_clear": False}
 
 def decide_next_step(state: HiringState):
@@ -28,16 +28,38 @@ def decide_next_step(state: HiringState):
     return "ask_questions"
 
 def ask_clarification(state: HiringState):
-    answer = interrupt(
-        "Your hiring request is incomplete. Please provide the missing location."
-    )
 
-    print("Human's answer:", answer)
+    job_role = (state.get("job_role") or "").strip()
+    location = (state.get("location") or "").strip()
 
-    return {
-        "location": answer,
-        "is_clear": True
-    }
+    if not job_role and not location:
+        answer = interrupt(
+            "Please provide job role and location, separated by a comma."
+        )
+
+        job_role, location = answer.split(",", 1)
+
+        return {
+            "job_role": job_role.strip(),
+            "location": location.strip(),
+            "is_clear": True
+        }
+
+    elif not job_role:
+        answer = interrupt("Please provide the job role.")
+
+        return {
+            "job_role": answer.strip(),
+            "is_clear": True
+        }
+
+    else:
+        answer = interrupt("Please provide the location.")
+
+        return {
+            "location": answer.strip(),
+            "is_clear": True
+        }
 
 builder = StateGraph(HiringState)
 builder.add_node("receive_request", receive_hiring_request)
@@ -69,8 +91,8 @@ config = {
 
 result = graph.invoke(
     {
-        "job_role": "Data Analyst",
-        "location": "",
+        "job_role": "",
+        "location": "Pune",
         "experience": "2 years"
     },
     config=config
@@ -79,7 +101,7 @@ result = graph.invoke(
 print("Paused Result:", result)
 
 result = graph.invoke(
-    Command(resume="Bangalore"),
+    Command(resume="Data Analyst"),
     config=config
 )
 
