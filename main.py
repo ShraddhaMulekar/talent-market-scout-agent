@@ -5,6 +5,7 @@ from jobs_tool import search_jobs
 from job_cleaner import clean_job, remove_duplicate_jobs
 from job_variants import generate_job_variants
 from location_planner import plan_location
+from date_planner import plan_date_range
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -34,6 +35,11 @@ location_plan = plan_location(location)
 location = location_plan["location"]
 
 print("Location Plan:", location_plan)
+
+# Prepare date range for job searching
+date_plan = plan_date_range(days=30)
+
+print("Date Plan:", date_plan)
 
 # Generate related job titles
 variants = generate_job_variants(job_role)
