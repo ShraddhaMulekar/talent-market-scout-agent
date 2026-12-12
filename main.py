@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from jobs_tool import search_jobs
 from job_cleaner import clean_job, remove_duplicate_jobs
+from job_variants import generate_job_variants
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -21,27 +22,43 @@ response = llm_with_tools.invoke(
 print("Tool Calls:", response.tool_calls)
 
 # Get the tool call requested by Gemini
-tool_call = response.tool_calls[0]
+# Get the role and location selected by Gemini
+job_role = response.tool_calls[0]["args"]["job_role"]
+location = response.tool_calls[0]["args"]["location"]
 
-# Execute the Adzuna search
-job_results = search_jobs.invoke(tool_call["args"])
+# Generate related job titles
+variants = generate_job_variants(job_role)
 
-# Display the results
-print("Total Jobs Found:", job_results.get("count"))
+# Store jobs from all searches
+all_jobs = []
 
-if job_results.get("error"):
-    print("Error:", job_results["error"])
-else:
-    # Clean all jobs
-    cleaned_jobs = [
-        clean_job(job)
-        for job in job_results.get("results", [])
-    ]
+# Search Adzuna using each job title
+for title in variants:
+    print(f"\nSearching for: {title}")
+
+    result = search_jobs.invoke({
+        "job_role": title,
+        "location": location
+    })
+
+    if result.get("error"):
+        print("Search Error:", result["error"])
+        continue
+
+    all_jobs.extend(result.get("results", []))
+
+print("\nTotal jobs retrieved:", len(all_jobs))
+
+# Clean all retrieved jobs
+cleaned_jobs = [
+    clean_job(job)
+    for job in all_jobs
+]
 
 # Remove duplicate jobs
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
-print("Jobs Retrieved:", len(cleaned_jobs))
+print("\nJobs Retrieved:", len(all_jobs))
 print("Unique Jobs:", len(unique_jobs))
 
 # Display unique jobs
