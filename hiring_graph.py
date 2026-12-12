@@ -41,8 +41,6 @@ def ask_clarification(state: HiringState):
 
         return {
             "job_role": job_role.strip(),
-            "location": location.strip(),
-            "is_clear": True
         }
 
     elif not job_role:
@@ -50,7 +48,6 @@ def ask_clarification(state: HiringState):
 
         return {
             "job_role": answer.strip(),
-            "is_clear": True
         }
 
     else:
@@ -58,7 +55,6 @@ def ask_clarification(state: HiringState):
 
         return {
             "location": answer.strip(),
-            "is_clear": True
         }
 
 builder = StateGraph(HiringState)
@@ -77,7 +73,7 @@ builder.add_conditional_edges(
     }
 )
 
-builder.add_edge("ask_clarification", END)
+builder.add_edge("ask_clarification", "check_clarity")
 
 memory = MemorySaver()
 
@@ -91,8 +87,8 @@ config = {
 
 result = graph.invoke(
     {
-        "job_role": "",
-        "location": "Pune",
+        "job_role": "Data Analyst",
+        "location": "",
         "experience": "2 years"
     },
     config=config
@@ -101,7 +97,7 @@ result = graph.invoke(
 print("Paused Result:", result)
 
 result = graph.invoke(
-    Command(resume="Data Analyst"),
+    Command(resume="Bangalore"),
     config=config
 )
 
