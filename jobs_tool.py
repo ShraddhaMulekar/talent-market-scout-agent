@@ -30,9 +30,17 @@ def search_jobs(job_role: str, location: str):
         "results_per_page": 10
     }
 
-    response = requests.get(url, params=params, timeout=30)
-    response.raise_for_status()
+    try:
+        response = requests.get(url, params=params, timeout=30)
+        response.raise_for_status()
 
-    data = response.json()
+        data = response.json()
 
-    return data
+        return data
+
+    except requests.exceptions.RequestException as error:
+        return {
+            "error": f"Job search failed: {error}",
+            "results": [],
+            "count": 0
+        }

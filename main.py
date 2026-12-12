@@ -29,12 +29,11 @@ job_results = search_jobs.invoke(tool_call["args"])
 # Display the results
 print("Total Jobs Found:", job_results.get("count"))
 
-for job in job_results.get("results", []):
-    print("Job Title:", job.get("title"))
-    print("Company:", job.get("company", {}).get("display_name"))
-    print("Location:", job.get("location", {}).get("display_name"))
-    print("--------------------")
-    
-response = llm.invoke("Say hello in one sentence.")
-
-print(response.content)
+if job_results.get("error"):
+    print("Error:", job_results["error"])
+else:
+    for job in job_results.get("results", []):
+        print("Job Title:", job.get("title"))
+        print("Company:", job.get("company", {}).get("display_name"))
+        print("Location:", job.get("location", {}).get("display_name"))
+        print("--------------------")
