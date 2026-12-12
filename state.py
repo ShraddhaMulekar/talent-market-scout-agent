@@ -17,4 +17,4 @@ hiring_request: HiringState = {
 
 
 # Step 3: Print the State
-print(hiring_request)
+# print(hiring_request)
