@@ -4,6 +4,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from jobs_tool import search_jobs
 from job_cleaner import clean_job, remove_duplicate_jobs
 from job_variants import generate_job_variants
+from location_planner import plan_location
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -25,6 +26,14 @@ print("Tool Calls:", response.tool_calls)
 # Get the role and location selected by Gemini
 job_role = response.tool_calls[0]["args"]["job_role"]
 location = response.tool_calls[0]["args"]["location"]
+
+# Prepare location for job searching
+location_plan = plan_location(location)
+
+# Use the cleaned location
+location = location_plan["location"]
+
+print("Location Plan:", location_plan)
 
 # Generate related job titles
 variants = generate_job_variants(job_role)
