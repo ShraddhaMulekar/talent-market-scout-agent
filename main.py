@@ -2,8 +2,7 @@ import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from jobs_tool import search_jobs
-from job_cleaner import clean_job
-
+from job_cleaner import clean_job, remove_duplicate_jobs
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -33,12 +32,21 @@ print("Total Jobs Found:", job_results.get("count"))
 if job_results.get("error"):
     print("Error:", job_results["error"])
 else:
-    for job in job_results.get("results", []):
-        cleaned_job = clean_job(job)
+    # Clean all jobs
+    cleaned_jobs = [
+        clean_job(job)
+        for job in job_results.get("results", [])
+    ]
 
-        print("Job Title:", cleaned_job["title"])
-        print("Company:", cleaned_job["company"])
-        print("Location:", cleaned_job["location"])
-        print("Minimum Salary:", cleaned_job["salary_min"])
-        print("Maximum Salary:", cleaned_job["salary_max"])
-        print("--------------------")
+# Remove duplicate jobs
+unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+print("Jobs Retrieved:", len(cleaned_jobs))
+print("Unique Jobs:", len(unique_jobs))
+
+# Display unique jobs
+for job in unique_jobs:
+    print("Job Title:", job["title"])
+    print("Company:", job["company"])
+    print("Location:", job["location"])
+    print("--------------------")
