@@ -27,15 +27,3 @@ def generate_market_insights(required_skills):
         insights.append(insight)
 
     return insights
-
-
-sample_skills = [
-    ("python", 25),
-    ("react", 15),
-    ("fastapi", 5)
-]
-
-result = generate_market_insights(sample_skills)
-
-for insight in result:
-    print(insight)

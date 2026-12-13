@@ -15,6 +15,7 @@ from demand_analyzer import (
     identify_top_hiring_companies
 )
 from skill_analyzer import analyze_required_skills
+from insight_generator import generate_market_insights
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -80,6 +81,17 @@ unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 required_skills = analyze_required_skills(unique_jobs)
 
 print("\nTop Required Skills:")
+
+market_insights = generate_market_insights(required_skills)
+
+print("\nMarket Insights:")
+
+for insight in market_insights:
+    print(
+        insight["insight"],
+        "| Confidence:", insight["confidence"],
+        "| Job Count:", insight["job_count"]
+    )
 
 for skill, count in required_skills:
     print(skill, ":", count, "job postings")
