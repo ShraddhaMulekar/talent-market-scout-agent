@@ -38,13 +38,12 @@ print("Tool Calls:", response.tool_calls)
 # Get the tool call requested by Gemini
 # Get the role and location selected by Gemini
 job_role = response.tool_calls[0]["args"]["job_role"]
-location = response.tool_calls[0]["args"]["location"]
+requested_location = response.tool_calls[0]["args"]["location"]
 
 # Prepare location for job searching
-location_plan = plan_location(location)
+location_plan = plan_location(requested_location)
 
-# Use the cleaned location
-location = location_plan["location"]
+search_location = location_plan["location"]
 
 print("Location Plan:", location_plan)
 
@@ -65,7 +64,7 @@ for title in variants:
 
     result = search_jobs.invoke({
         "job_role": title,
-        "location": location
+        "location": search_location
     })
 
     if result.get("error"):
@@ -95,7 +94,7 @@ while not check_enough_jobs(unique_jobs):
 
     result = search_jobs.invoke({
         "job_role": next_title,
-        "location": location
+        "location": search_location
     })
 
     retry_count += 1
@@ -198,7 +197,7 @@ market_data = {
     "market_insights": market_insights,
     "run_notes": [
         f"Job role: {job_role}",
-        f"Location: {location}",
+        f"Location: {requested_location}",
         f"Jobs analysed: {len(unique_jobs)}",
         f"Search retries: {retry_count}",
         f"Date range: {date_plan['start_date']} to {date_plan['end_date']}",

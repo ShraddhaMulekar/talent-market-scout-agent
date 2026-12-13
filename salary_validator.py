@@ -1,3 +1,4 @@
+
 def validate_salary(salary_min, salary_max):
     """
     Check whether salary information is valid.
@@ -11,5 +12,9 @@ def validate_salary(salary_min, salary_max):
 
     if salary_min > salary_max:
         return "Invalid"
+
+    # Flag unusually low salary values
+    if salary_min < 1000:
+        return "Suspicious"
 
     return "Valid"
