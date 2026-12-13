@@ -10,6 +10,7 @@ from search_checker import check_enough_jobs
 from search_broadener import get_next_search_title
 from salary_validator import validate_salary
 from salary_analyzer import calculate_salary_statistics
+from demand_analyzer import analyze_job_demand
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -70,6 +71,20 @@ for title in variants:
 # Clean and remove duplicates
 cleaned_jobs = [clean_job(job) for job in all_jobs]
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+# Analyse job demand
+demand_analysis = analyze_job_demand(unique_jobs)
+
+print("\nJob Demand Analysis:")
+print("Total Jobs:", demand_analysis["total_jobs"])
+
+print("\nTop Hiring Companies:")
+for company, count in demand_analysis["top_companies"]:
+    print(company, ":", count)
+
+print("\nLocation Distribution:")
+for location, count in demand_analysis["location_distribution"].items():
+    print(location, ":", count)
 
 # Validate salary information
 for job in unique_jobs:
