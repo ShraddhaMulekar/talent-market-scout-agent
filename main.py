@@ -7,6 +7,7 @@ from job_variants import generate_job_variants
 from location_planner import plan_location
 from date_planner import plan_date_range
 from search_checker import check_enough_jobs
+from search_broadener import get_next_search_title
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -48,7 +49,7 @@ variants = generate_job_variants(job_role)
 # Store jobs from all searches
 all_jobs = []
 
-# Search Adzuna using each job title
+# Initial job search
 for title in variants:
     print(f"\nSearching for: {title}")
 
@@ -63,7 +64,41 @@ for title in variants:
 
     all_jobs.extend(result.get("results", []))
 
-print("\nTotal jobs retrieved:", len(all_jobs))
+
+# Clean and remove duplicates
+cleaned_jobs = [clean_job(job) for job in all_jobs]
+unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+# Check whether enough jobs were found
+retry_count = 0
+
+while not check_enough_jobs(unique_jobs):
+
+    next_title = get_next_search_title(job_role, retry_count)
+
+    if next_title is None:
+        print("Maximum search retries reached.")
+        break
+
+    print(f"\nBroadening search: {next_title}")
+
+    result = search_jobs.invoke({
+        "job_role": next_title,
+        "location": location
+    })
+
+    retry_count += 1
+
+    if result.get("error"):
+        print("Search Error:", result["error"])
+        continue
+
+    # Add newly found jobs
+    all_jobs.extend(result.get("results", []))
+
+    # Clean and remove duplicates again
+    cleaned_jobs = [clean_job(job) for job in all_jobs]
+    unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
 # Clean all retrieved jobs
 cleaned_jobs = [
@@ -74,9 +109,8 @@ cleaned_jobs = [
 # Remove duplicate jobs
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
-enough_jobs = check_enough_jobs(unique_jobs)
-
-print("Enough Jobs Found:", enough_jobs)
+print("Enough Jobs Found:", check_enough_jobs(unique_jobs))
+print("Total Search Retries:", retry_count)
 
 print("\nJobs Retrieved:", len(all_jobs))
 print("Unique Jobs:", len(unique_jobs))
