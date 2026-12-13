@@ -13,8 +13,3 @@ def validate_salary(salary_min, salary_max):
         return "Invalid"
 
     return "Valid"
-
-print(validate_salary(300000, 600000))
-print(validate_salary(500000, 300000))
-print(validate_salary(None, 500000))
-print(validate_salary(0, 0))

@@ -8,6 +8,7 @@ from location_planner import plan_location
 from date_planner import plan_date_range
 from search_checker import check_enough_jobs
 from search_broadener import get_next_search_title
+from salary_validator import validate_salary
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -68,6 +69,20 @@ for title in variants:
 # Clean and remove duplicates
 cleaned_jobs = [clean_job(job) for job in all_jobs]
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+# Validate salary information
+for job in unique_jobs:
+    salary_status = validate_salary(
+        job["salary_min"],
+        job["salary_max"]
+    )
+
+    job["salary_status"] = salary_status
+
+print("\nSalary Validation Results:")
+
+for job in unique_jobs:
+    print(job["title"], ":", job["salary_status"])
 
 # Check whether enough jobs were found
 retry_count = 0
