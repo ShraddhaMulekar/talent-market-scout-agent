@@ -53,17 +53,3 @@ def identify_top_hiring_companies(jobs):
         })
 
     return top_companies
-
-
-sample_jobs = [
-    {"company": "Google"},
-    {"company": "Google"},
-    {"company": "Google"},
-    {"company": "Microsoft"},
-    {"company": "Amazon"}
-]
-
-result = identify_top_hiring_companies(sample_jobs)
-
-for company in result:
-    print(company) 

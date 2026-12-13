@@ -10,7 +10,10 @@ from search_checker import check_enough_jobs
 from search_broadener import get_next_search_title
 from salary_validator import validate_salary
 from salary_analyzer import calculate_salary_statistics
-from demand_analyzer import analyze_job_demand
+from demand_analyzer import (
+    analyze_job_demand,
+    identify_top_hiring_companies
+)
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -74,6 +77,18 @@ unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
 # Analyse job demand
 demand_analysis = analyze_job_demand(unique_jobs)
+
+# Identify top hiring companies
+top_hiring_companies = identify_top_hiring_companies(unique_jobs)
+
+print("\nTop Hiring Companies with Hiring Share:")
+
+for company in top_hiring_companies:
+    print(
+        company["company"],
+        "| Jobs:", company["job_count"],
+        "| Hiring Share:", company["hiring_share"], "%"
+    )
 
 print("\nJob Demand Analysis:")
 print("Total Jobs:", demand_analysis["total_jobs"])
