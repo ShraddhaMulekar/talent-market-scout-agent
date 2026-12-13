@@ -1,0 +1,21 @@
+{
+    "summary": "Pune has 25 developer job openings.",
+    "insights": [
+        {
+            "insight": "Python is required in 20 job postings.",
+            "confidence": "High",
+            "job_count": 20
+        },
+        {
+            "insight": "React is required in 15 job postings.",
+            "confidence": "Medium",
+            "job_count": 15
+        }
+    ],
+    "recommendations": [
+        "Focus on Python and React.",
+        "Monitor hiring trends in Pune."
+    ],
+    "outlook": "Competitive",
+    "outlook_reason": "The market has several openings and strong competition."
+}
