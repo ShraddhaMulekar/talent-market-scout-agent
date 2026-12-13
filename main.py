@@ -16,6 +16,7 @@ from demand_analyzer import (
 )
 from skill_analyzer import analyze_required_skills
 from insight_generator import generate_market_insights
+from report_generator import generate_market_report
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -75,6 +76,47 @@ for title in variants:
 
 # Clean and remove duplicates
 cleaned_jobs = [clean_job(job) for job in all_jobs]
+unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+
+# Check whether enough jobs were found
+retry_count = 0
+
+while not check_enough_jobs(unique_jobs):
+
+    next_title = get_next_search_title(job_role, retry_count)
+
+    if next_title is None:
+        print("Maximum search retries reached.")
+        break
+
+    print(f"\nBroadening search: {next_title}")
+
+    result = search_jobs.invoke({
+        "job_role": next_title,
+        "location": location
+    })
+
+    retry_count += 1
+
+    if result.get("error"):
+        print("Search Error:", result["error"])
+        continue
+
+    # Add newly found jobs
+    all_jobs.extend(result.get("results", []))
+
+    # Clean and remove duplicates again
+    cleaned_jobs = [clean_job(job) for job in all_jobs]
+    unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+# Clean all retrieved jobs
+cleaned_jobs = [
+    clean_job(job)
+    for job in all_jobs
+]
+
+# Remove duplicate jobs
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
 # Analyse required skills
@@ -145,45 +187,21 @@ print("Median Salary:", salary_statistics["median"])
 for job in unique_jobs:
     print(job["title"], ":", job["salary_status"])
 
-# Check whether enough jobs were found
-retry_count = 0
 
-while not check_enough_jobs(unique_jobs):
+market_data = {
+    "total_jobs": len(unique_jobs),
+    "required_skills": required_skills,
+    "salary_statistics": salary_statistics,
+    "top_companies": top_hiring_companies,
+    "demand_analysis": demand_analysis,
+    "market_insights": market_insights
+}
 
-    next_title = get_next_search_title(job_role, retry_count)
+final_report = generate_market_report(llm, market_data)
 
-    if next_title is None:
-        print("Maximum search retries reached.")
-        break
+print("\nFinal Market Report:")
+print(final_report.model_dump())
 
-    print(f"\nBroadening search: {next_title}")
-
-    result = search_jobs.invoke({
-        "job_role": next_title,
-        "location": location
-    })
-
-    retry_count += 1
-
-    if result.get("error"):
-        print("Search Error:", result["error"])
-        continue
-
-    # Add newly found jobs
-    all_jobs.extend(result.get("results", []))
-
-    # Clean and remove duplicates again
-    cleaned_jobs = [clean_job(job) for job in all_jobs]
-    unique_jobs = remove_duplicate_jobs(cleaned_jobs)
-
-# Clean all retrieved jobs
-cleaned_jobs = [
-    clean_job(job)
-    for job in all_jobs
-]
-
-# Remove duplicate jobs
-unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
 print("Enough Jobs Found:", check_enough_jobs(unique_jobs))
 print("Total Search Retries:", retry_count)
