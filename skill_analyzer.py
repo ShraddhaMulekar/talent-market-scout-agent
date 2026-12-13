@@ -24,16 +24,3 @@ def analyze_required_skills(jobs):
                 skill_counts[skill] += 1
 
     return skill_counts.most_common(10)
-
-sample_jobs = [
-    {"description": "Python React FastAPI"},
-    {"description": "Python JavaScript React"},
-    {"description": "Python MongoDB FastAPI"}
-]
-
-result = analyze_required_skills(sample_jobs)
-
-print("Required Skills:")
-
-for skill, count in result:
-    print(skill, ":", count)

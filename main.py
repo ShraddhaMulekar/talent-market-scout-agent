@@ -14,6 +14,7 @@ from demand_analyzer import (
     analyze_job_demand,
     identify_top_hiring_companies
 )
+from skill_analyzer import analyze_required_skills
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -74,6 +75,14 @@ for title in variants:
 # Clean and remove duplicates
 cleaned_jobs = [clean_job(job) for job in all_jobs]
 unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+
+# Analyse required skills
+required_skills = analyze_required_skills(unique_jobs)
+
+print("\nTop Required Skills:")
+
+for skill, count in required_skills:
+    print(skill, ":", count, "job postings")
 
 # Analyse job demand
 demand_analysis = analyze_job_demand(unique_jobs)
