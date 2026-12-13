@@ -9,6 +9,7 @@ from date_planner import plan_date_range
 from search_checker import check_enough_jobs
 from search_broadener import get_next_search_title
 from salary_validator import validate_salary
+from salary_analyzer import calculate_salary_statistics
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -80,6 +81,15 @@ for job in unique_jobs:
     job["salary_status"] = salary_status
 
 print("\nSalary Validation Results:")
+
+# Calculate salary statistics
+salary_statistics = calculate_salary_statistics(unique_jobs)
+
+print("\nSalary Statistics:")
+print("Minimum Salary:", salary_statistics["minimum"])
+print("Maximum Salary:", salary_statistics["maximum"])
+print("Average Salary:", salary_statistics["average"])
+print("Median Salary:", salary_statistics["median"])
 
 for job in unique_jobs:
     print(job["title"], ":", job["salary_status"])

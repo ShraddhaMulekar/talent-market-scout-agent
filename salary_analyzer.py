@@ -36,30 +36,3 @@ def calculate_salary_statistics(jobs):
         "average": sum(salaries) / count,
         "median": median
     }
-
-sample_jobs = [
-    {
-        "salary_min": 300000,
-        "salary_max": 500000,
-        "salary_status": "Valid"
-    },
-    {
-        "salary_min": 400000,
-        "salary_max": 600000,
-        "salary_status": "Valid"
-    },
-    {
-        "salary_min": 500000,
-        "salary_max": 700000,
-        "salary_status": "Valid"
-    },
-    {
-        "salary_min": None,
-        "salary_max": None,
-        "salary_status": "Missing"
-    }
-]
-
-result = calculate_salary_statistics(sample_jobs)
-
-print(result)
