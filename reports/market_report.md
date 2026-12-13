@@ -1,24 +1,26 @@
 # Talent Market Report
 
 ## Summary
-The job market for Developers in Pune shows strong demand for Python and React skills across 25 analysed jobs, with salaries ranging from 300,000 to 900,000.
+Analysis of 59 developer jobs in the Pune, Maharashtra region reveals a wide salary range with an average of approximately 968,528.45 and a median of 800,000. Top hiring companies include Cognizant Technology Solutions, Artech Infosystems, and Biddano.
 
 ## Market Insights
-- Python is required in 20 job postings. (Confidence: High)
+- Cognizant Technology Solutions India Pvt Ltd is the top hiring company with 3 job postings. (Confidence: Low)
+- Artech Infosystems Private Limited and Biddano are active in hiring with 2 job postings each. (Confidence: Low)
+- The majority of the job opportunities are concentrated in Pune, Maharashtra, accounting for 53 out of 59 analyzed positions. (Confidence: High)
 
 ## Recommendations
-- Focus recruitment and upskilling efforts on Python and React.
-- Target top hiring companies like ABC Tech, which holds a 32.0 percent hiring share.
+- Target applications towards top hiring companies like Cognizant Technology Solutions, Artech Infosystems, and Biddano.
+- Focus job search efforts primarily within the Pune, Maharashtra location where the highest concentration of listings is found.
 
 ## Market Outlook
 Competitive
 
-**Reason:** Concentrated hiring by top companies like ABC Tech combined with specific technical skill requirements creates a competitive landscape.
+**Reason:** There are multiple companies competing for talent across a limited sample size of 59 analyzed jobs in the specified region.
 
 ## Run Notes
-- Job role: Developer
-- Location: Pune
-- Jobs analysed: 25
-- Search retries: 1
-- Date range: Last 30 days
-- Salary statistics use valid salary records.
+- Job role: developer
+- Location: Baner, Pune
+- Jobs analysed: 59
+- Search retries: 0
+- Date range: 2026-11-13 to 2026-12-13
+- Salary statistics use postings with valid salary information.
