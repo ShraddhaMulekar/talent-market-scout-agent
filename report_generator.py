@@ -19,6 +19,7 @@ def generate_market_report(llm, market_data):
     3. Practical recommendations.
     4. Market outlook: Favourable, Competitive, or Hard to fill.
     5. A reason for the outlook.
+    6. Run notes describing the job role, location, number of jobs analysed, search retries, and assumptions.
 
     Use only the information provided.
     Do not invent statistics.

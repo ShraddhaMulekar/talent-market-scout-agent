@@ -1,3 +1,4 @@
+
 from pydantic import BaseModel
 from typing import List, Literal
 
@@ -14,3 +15,4 @@ class MarketReport(BaseModel):
     recommendations: List[str]
     outlook: Literal["Favourable", "Competitive", "Hard to fill"]
     outlook_reason: str
+    run_notes: List[str]

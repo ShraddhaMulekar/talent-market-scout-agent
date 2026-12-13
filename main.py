@@ -17,6 +17,7 @@ from demand_analyzer import (
 from skill_analyzer import analyze_required_skills
 from insight_generator import generate_market_insights
 from report_generator import generate_market_report
+from report_saver import save_market_report
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")
@@ -194,10 +195,23 @@ market_data = {
     "salary_statistics": salary_statistics,
     "top_companies": top_hiring_companies,
     "demand_analysis": demand_analysis,
-    "market_insights": market_insights
+    "market_insights": market_insights,
+    "run_notes": [
+        f"Job role: {job_role}",
+        f"Location: {location}",
+        f"Jobs analysed: {len(unique_jobs)}",
+        f"Search retries: {retry_count}",
+        f"Date range: {date_plan['start_date']} to {date_plan['end_date']}",
+        "Salary statistics use postings with valid salary information."
+    ]
 }
 
 final_report = generate_market_report(llm, market_data)
+
+saved_files = save_market_report(final_report)
+
+print("\nSaved Report Files:")
+print(saved_files)
 
 print("\nFinal Market Report:")
 print(final_report.model_dump())

@@ -32,6 +32,11 @@ def save_market_report(report):
     markdown_content += f"\n## Market Outlook\n{report.outlook}\n\n"
     markdown_content += f"**Reason:** {report.outlook_reason}\n"
 
+    markdown_content += "\n## Run Notes\n"
+
+    for note in report.run_notes:
+        markdown_content += f"- {note}\n"
+
     # Save report as Markdown
     markdown_path = output_folder / "market_report.md"
     markdown_path.write_text(markdown_content, encoding="utf-8")
