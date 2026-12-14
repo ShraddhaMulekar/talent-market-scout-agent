@@ -53,12 +53,12 @@ def market_research_node(state: HiringState):
     }
 
 
-
 def decide_next_step(state: HiringState):
     if state["is_clear"]:
         return "continue"
 
     return "ask_questions"
+
 
 def ask_clarification(state: HiringState):
 
