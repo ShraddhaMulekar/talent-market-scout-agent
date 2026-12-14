@@ -1,5 +1,5 @@
-from report_model import MarketReport
-from insight_generator import get_confidence
+from backend.agent.report_model import MarketReport
+from backend.agent.insight_generator import get_confidence
 
 
 def generate_market_report(llm, market_data):

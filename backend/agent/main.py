@@ -1,23 +1,23 @@
 import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-from jobs_tool import search_jobs
-from job_cleaner import clean_job, remove_duplicate_jobs
-from job_variants import generate_job_variants
-from location_planner import plan_location
-from date_planner import plan_date_range
-from search_checker import check_enough_jobs
-from search_broadener import get_next_search_title
-from salary_validator import validate_salary
-from salary_analyzer import calculate_salary_statistics
-from demand_analyzer import (
+from backend.agent.jobs_tool import search_jobs
+from backend.agent.job_cleaner import clean_job, remove_duplicate_jobs
+from backend.agent.job_variants import generate_job_variants
+from backend.agent.location_planner import plan_location
+from backend.agent.date_planner import plan_date_range
+from backend.agent.search_checker import check_enough_jobs
+from backend.agent.search_broadener import get_next_search_title
+from backend.agent.salary_validator import validate_salary
+from backend.agent.salary_analyzer import calculate_salary_statistics
+from backend.agent.demand_analyzer import (
     analyze_job_demand,
     identify_top_hiring_companies
 )
-from skill_analyzer import analyze_required_skills
-from insight_generator import generate_market_insights
-from report_generator import generate_market_report
-from report_saver import save_market_report
+from backend.agent.skill_analyzer import analyze_required_skills
+from backend.agent.insight_generator import generate_market_insights
+from backend.agent.report_generator import generate_market_report
+from backend.agent.report_saver import save_market_report
 load_dotenv()
 
 api_key = os.getenv("LLM_API_KEY")

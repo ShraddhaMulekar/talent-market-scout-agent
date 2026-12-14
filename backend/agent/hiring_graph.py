@@ -1,9 +1,9 @@
-from state import HiringState
+from backend.agent.state import HiringState
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
 
-import state
+import backend.agent.state as state
 
 def receive_hiring_request(state: HiringState):
     print("Received hiring request...")
@@ -91,36 +91,35 @@ memory = MemorySaver()
 
 graph = builder.compile(checkpointer=memory)
 
-config = {
-    "configurable": {
-        "thread_id": "hiring-session-1"
+def start_hiring_request(job_role, location, experience, thread_id):
+    config = {
+        "configurable": {
+            "thread_id": thread_id
+        }
     }
-}
 
-print("\n--- Talent Market Scout Agent ---")
+    result = graph.invoke(
+        {
+            "job_role": job_role,
+            "location": location,
+            "experience": experience
+        },
+        config=config
+    )
 
-job_role = input("Enter job role: ").strip()
-location = input("Enter location: ").strip()
-experience = input("Enter experience (optional): ").strip()
+    return result
 
-result = graph.invoke(
-    {
-        "job_role": job_role,
-        "location": location,
-        # "experience": experience
-    },
-    config=config
-)
 
-print("Paused Result:", result)
-
-while "__interrupt__" in result:
-
-    answer = input("Your answer: ")
+def resume_hiring_request(answer, thread_id):
+    config = {
+        "configurable": {
+            "thread_id": thread_id
+        }
+    }
 
     result = graph.invoke(
         Command(resume=answer),
         config=config
     )
 
-print("Final State:", result)
+    return result
