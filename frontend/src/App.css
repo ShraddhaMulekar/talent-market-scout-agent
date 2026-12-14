@@ -74,3 +74,43 @@ pre {
 .error {
   color: #dc2626;
 }
+
+
+.clarification,
+.report {
+  margin-top: 30px;
+  padding: 22px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.clarification h2,
+.report h2 {
+  color: #2563eb;
+}
+
+.report h3 {
+  margin-top: 22px;
+  color: #374151;
+}
+
+.report p,
+.report li {
+  line-height: 1.6;
+}
+
+.report small {
+  color: #6b7280;
+}
+
+.report ul {
+  padding-left: 22px;
+}
+
+@media (max-width: 600px) {
+  .app {
+    margin: 15px;
+    padding: 20px;
+  }
+}

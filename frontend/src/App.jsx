@@ -1,36 +1,83 @@
-
 import { useState } from "react";
 import axios from "axios";
 import "./App.css";
+
+const API = "http://127.0.0.1:8000";
 
 function App() {
   const [jobRole, setJobRole] = useState("");
   const [location, setLocation] = useState("");
   const [experience, setExperience] = useState("");
+
+  const [threadId, setThreadId] = useState("");
+  const [question, setQuestion] = useState("");
+  const [answer, setAnswer] = useState("");
+
+  const [report, setReport] = useState(null);
+  const [marketData, setMarketData] = useState(null);
+
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
   const [error, setError] = useState("");
+
+  const processResponse = (data) => {
+    const result = data.result;
+
+    if (data.thread_id) {
+      setThreadId(data.thread_id);
+    }
+
+    if (result.__interrupt__) {
+      setQuestion(result.__interrupt__[0].value);
+      return;
+    }
+
+    setQuestion("");
+    setReport(result.market_report || null);
+    setMarketData(result.market_data || null);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setLoading(true);
     setError("");
-    setResult(null);
+    setReport(null);
+    setMarketData(null);
+    setQuestion("");
 
     try {
-      const response = await axios.post(
-        "http://127.0.0.1:8000/hiring-request",
-        {
-          job_role: jobRole,
-          location,
-          experience,
-        }
-      );
+      const response = await axios.post(`${API}/hiring-request`, {
+        job_role: jobRole,
+        location,
+        experience,
+      });
 
-      setResult(response.data);
+      processResponse(response.data);
     } catch (err) {
-      setError("Unable to connect to the backend. Check whether FastAPI is running.");
+      setError("Unable to connect to the backend.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClarification = async (e) => {
+    e.preventDefault();
+
+    if (!answer.trim()) return;
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await axios.post(`${API}/clarify`, {
+        answer,
+        thread_id: threadId,
+      });
+
+      setAnswer("");
+      processResponse(response.data);
+    } catch (err) {
+      setError("Unable to submit clarification.");
     } finally {
       setLoading(false);
     }
@@ -47,7 +94,6 @@ function App() {
           value={jobRole}
           onChange={(e) => setJobRole(e.target.value)}
           placeholder="Python Developer"
-          required
         />
 
         <label>Location</label>
@@ -55,7 +101,6 @@ function App() {
           value={location}
           onChange={(e) => setLocation(e.target.value)}
           placeholder="Pune"
-          required
         />
 
         <label>Experience (optional)</label>
@@ -66,14 +111,83 @@ function App() {
         />
 
         <button type="submit" disabled={loading}>
-          {loading ? "Generating..." : "Generate Market Report"}
+          {loading ? "Processing..." : "Generate Market Report"}
         </button>
       </form>
 
+      {question && (
+        <div className="clarification">
+          <h2>Additional Information Required</h2>
+          <p>{question}</p>
+
+          <form onSubmit={handleClarification}>
+            <input
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              placeholder="Enter your answer"
+              required
+            />
+
+            <button type="submit" disabled={loading}>
+              {loading ? "Submitting..." : "Submit Answer"}
+            </button>
+          </form>
+        </div>
+      )}
+
       {error && <p className="error">{error}</p>}
 
-      {result && (
-        <pre>{JSON.stringify(result, null, 2)}</pre>
+      {report && (
+        <div className="report">
+          <h2>Market Research Report</h2>
+
+          <h3>Summary</h3>
+          <p>{report.summary}</p>
+
+          <h3>Market Outlook</h3>
+          <p>{report.outlook}</p>
+          <p>{report.outlook_reason}</p>
+
+          <h3>Market Insights</h3>
+          {report.insights?.map((item, index) => (
+            <div key={index}>
+              <p>{item.insight}</p>
+              <small>
+                Confidence: {item.confidence} | Jobs: {item.job_count}
+              </small>
+            </div>
+          ))}
+
+          <h3>Recommendations</h3>
+          <ul>
+            {report.recommendations?.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+
+          <h3>Market Statistics</h3>
+          <p>Total Jobs: {marketData?.total_jobs ?? "N/A"}</p>
+          <p>
+            Average Salary: ₹
+            {marketData?.salary_statistics?.average?.toLocaleString("en-IN", {
+              maximumFractionDigits: 0,
+            }) ?? "N/A"}
+          </p>
+
+          <p>
+            Median Salary: ₹
+            {marketData?.salary_statistics?.median?.toLocaleString("en-IN", {
+              maximumFractionDigits: 0,
+            }) ?? "N/A"}
+          </p>
+
+          <h3>Run Notes</h3>
+          <ul>
+            {report.run_notes?.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

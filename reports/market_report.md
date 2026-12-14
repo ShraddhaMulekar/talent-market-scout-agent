@@ -1,26 +1,28 @@
 # Talent Market Report
 
 ## Summary
-The developer job market in Pune features 59 analysed postings with a median salary of 800,000 and an average salary of approximately 993,362. Top hiring companies include Cognizant Technology Solutions India Pvt Ltd, Artech Infosystems Private Limited, and Biddano.
+Analysis of 38 developer jobs in Nagpur shows Amazon as the top hiring company with 9 openings. The salary ranges from a minimum of 150,000.0 to a maximum of 1,250,000.0 with an average of 589,285.71 and a median of 375,000.0.
 
 ## Market Insights
-- Cognizant Technology Solutions India Pvt Ltd leads hiring share for developers in Pune. (Confidence: Low)
-- Artech Infosystems Private Limited and Biddano are active secondary employers in the region. (Confidence: Low)
-- Pune, Maharashtra represents the vast majority of the recorded developer job locations. (Confidence: High)
+- Amazon is the leading hiring company for developer roles in the region. (Confidence: Low)
+- Prime consulting Inc is among the top hiring companies. (Confidence: Low)
+- NeoGenCode Technologies Pvt Ltd is among the top hiring companies. (Confidence: Low)
+- All Indian IT Services LLP is among the top hiring companies. (Confidence: Low)
+- Fireblaze is among the top hiring companies. (Confidence: Low)
 
 ## Recommendations
-- Target applications towards top hiring companies like Cognizant Technology Solutions India Pvt Ltd, Artech Infosystems Private Limited, and Biddano.
-- Focus job search efforts heavily within the Pune, Maharashtra area where the concentration of roles is highest.
+- Target applications towards Amazon given their high market share of 23.68 percent.
+- Explore opportunities in Nagpur, Maharashtra which holds the vast majority of the job distributions.
 
 ## Market Outlook
 Competitive
 
-**Reason:** The market has a moderate total volume of 59 analysed jobs distributed across multiple companies, indicating a competitive landscape for candidates.
+**Reason:** Amazon dominates a significant share of the total jobs, indicating strong competition among top employers while the overall volume is concentrated.
 
 ## Run Notes
 - Job role: developer
-- Location: Pune
-- Jobs analysed: 59
+- Location: Nagpur
+- Jobs analysed: 38
 - Search retries: 0
-- Date range: 2026-11-13 to 2026-12-13
+- Date range: 2026-11-14 to 2026-12-14
 - Salary statistics use postings with valid salary information.

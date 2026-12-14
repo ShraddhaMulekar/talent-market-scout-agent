@@ -2,12 +2,20 @@ from uuid import uuid4
 from fastapi import FastAPI
 from pydantic import BaseModel
 from backend.agent.hiring_graph import start_hiring_request, resume_hiring_request
-# from backend.agent.hiring_graph import resume_hiring_request
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="Talent Market Scout Agent",
     description="AI-powered talent market research API",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 @app.get("/")
