@@ -1,43 +1,28 @@
 {
-    "summary": "Analysis of 38 developer jobs in Nagpur shows Amazon as the top hiring company with 9 openings. The salary ranges from a minimum of 150,000.0 to a maximum of 1,250,000.0 with an average of 589,285.71 and a median of 375,000.0.",
+    "summary": "Analysis of 20 Frontend Developer jobs in Mumbai shows Qrata as the leading hiring company with 4 jobs. Salaries range from 240,000.0 to 2,350,000.0 with an average of 728,750.0.",
     "insights": [
         {
-            "insight": "Amazon is the leading hiring company for developer roles in the region.",
+            "insight": "Qrata is the top hiring company with 4 jobs, representing 20.0% hiring share.",
             "confidence": "Low",
-            "job_count": 9
+            "job_count": 4
         },
         {
-            "insight": "Prime consulting Inc is among the top hiring companies.",
-            "confidence": "Low",
-            "job_count": 2
-        },
-        {
-            "insight": "NeoGenCode Technologies Pvt Ltd is among the top hiring companies.",
-            "confidence": "Low",
-            "job_count": 2
-        },
-        {
-            "insight": "All Indian IT Services LLP is among the top hiring companies.",
-            "confidence": "Low",
-            "job_count": 2
-        },
-        {
-            "insight": "Fireblaze is among the top hiring companies.",
-            "confidence": "Low",
-            "job_count": 2
+            "insight": "All analysed jobs are concentrated in Mumbai, Maharashtra.",
+            "confidence": "High",
+            "job_count": 20
         }
     ],
     "recommendations": [
-        "Target applications towards Amazon given their high market share of 23.68 percent.",
-        "Explore opportunities in Nagpur, Maharashtra which holds the vast majority of the job distributions."
+        "Target Qrata as they represent the highest hiring volume in this market.",
+        "Expect salaries within the observed range of 240,000.0 to 2,350,000.0."
     ],
     "outlook": "Competitive",
-    "outlook_reason": "Amazon dominates a significant share of the total jobs, indicating strong competition among top employers while the overall volume is concentrated.",
+    "outlook_reason": "There is a concentrated hiring share among top companies like Qrata with a limited total sample size of 20 jobs.",
     "run_notes": [
-        "Job role: developer",
-        "Location: Nagpur",
-        "Jobs analysed: 38",
-        "Search retries: 0",
+        "Job role: Frontend Developer",
+        "Location: Mumbai",
+        "Jobs analysed: 20",
+        "Search retries: 1",
         "Date range: 2026-11-14 to 2026-12-14",
         "Salary statistics use postings with valid salary information."
     ]

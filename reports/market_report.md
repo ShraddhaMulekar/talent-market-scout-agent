@@ -1,28 +1,25 @@
 # Talent Market Report
 
 ## Summary
-Analysis of 38 developer jobs in Nagpur shows Amazon as the top hiring company with 9 openings. The salary ranges from a minimum of 150,000.0 to a maximum of 1,250,000.0 with an average of 589,285.71 and a median of 375,000.0.
+Analysis of 20 Frontend Developer jobs in Mumbai shows Qrata as the leading hiring company with 4 jobs. Salaries range from 240,000.0 to 2,350,000.0 with an average of 728,750.0.
 
 ## Market Insights
-- Amazon is the leading hiring company for developer roles in the region. (Confidence: Low)
-- Prime consulting Inc is among the top hiring companies. (Confidence: Low)
-- NeoGenCode Technologies Pvt Ltd is among the top hiring companies. (Confidence: Low)
-- All Indian IT Services LLP is among the top hiring companies. (Confidence: Low)
-- Fireblaze is among the top hiring companies. (Confidence: Low)
+- Qrata is the top hiring company with 4 jobs, representing 20.0% hiring share. (Confidence: Low)
+- All analysed jobs are concentrated in Mumbai, Maharashtra. (Confidence: High)
 
 ## Recommendations
-- Target applications towards Amazon given their high market share of 23.68 percent.
-- Explore opportunities in Nagpur, Maharashtra which holds the vast majority of the job distributions.
+- Target Qrata as they represent the highest hiring volume in this market.
+- Expect salaries within the observed range of 240,000.0 to 2,350,000.0.
 
 ## Market Outlook
 Competitive
 
-**Reason:** Amazon dominates a significant share of the total jobs, indicating strong competition among top employers while the overall volume is concentrated.
+**Reason:** There is a concentrated hiring share among top companies like Qrata with a limited total sample size of 20 jobs.
 
 ## Run Notes
-- Job role: developer
-- Location: Nagpur
-- Jobs analysed: 38
-- Search retries: 0
+- Job role: Frontend Developer
+- Location: Mumbai
+- Jobs analysed: 20
+- Search retries: 1
 - Date range: 2026-11-14 to 2026-12-14
 - Salary statistics use postings with valid salary information.
