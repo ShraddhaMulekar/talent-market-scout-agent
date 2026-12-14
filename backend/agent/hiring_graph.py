@@ -12,7 +12,10 @@ def receive_hiring_request(state: HiringState):
     print(f"Location: {state['location']}")
     print(f"Experience: {state.get('experience', 'Not specified')}")
 
-    return {}
+    return {
+        "experience": state.get("experience", "")
+    }
+
 
 def check_request_clarity(state: HiringState):
     job_role = (state.get("job_role") or "").strip()
