@@ -1,6 +1,3 @@
-import os
-from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
 from backend.agent.jobs_tool import search_jobs
 from backend.agent.job_cleaner import clean_job, remove_duplicate_jobs
 from backend.agent.job_variants import generate_job_variants
@@ -18,213 +15,131 @@ from backend.agent.skill_analyzer import analyze_required_skills
 from backend.agent.insight_generator import generate_market_insights
 from backend.agent.report_generator import generate_market_report
 from backend.agent.report_saver import save_market_report
-load_dotenv()
 
-api_key = os.getenv("LLM_API_KEY")
+def run_market_research(job_role, requested_location, llm):
+    """
+    Run the complete talent market research pipeline.
+    """
 
-llm = ChatGoogleGenerativeAI(
-    model="gemini-3.5-flash-lite",
-    google_api_key=api_key
-)
+    # Prepare location
+    location_plan = plan_location(requested_location)
+    search_location = location_plan["location"]
 
-llm_with_tools = llm.bind_tools([search_jobs])
+    # Prepare date range
+    date_plan = plan_date_range(days=30)
 
-response = llm_with_tools.invoke(
-    "Find developer jobs in Pune using the search_jobs tool."
-)
+    # Generate related job titles
+    variants = generate_job_variants(job_role)
 
-print("Tool Calls:", response.tool_calls)
+    # Store retrieved jobs
+    all_jobs = []
 
-# Get the tool call requested by Gemini
-# Get the role and location selected by Gemini
-job_role = response.tool_calls[0]["args"]["job_role"]
-requested_location = response.tool_calls[0]["args"]["location"]
+    # Search for jobs
+    for title in variants:
+        print(f"Searching for: {title}")
 
-# Prepare location for job searching
-location_plan = plan_location(requested_location)
+        result = search_jobs.invoke({
+            "job_role": title,
+            "location": search_location
+        })
 
-search_location = location_plan["location"]
+        if result.get("error"):
+            print("Search Error:", result["error"])
+            continue
 
-print("Location Plan:", location_plan)
+        all_jobs.extend(result.get("results", []))
 
-# Prepare date range for job searching
-date_plan = plan_date_range(days=30)
-
-print("Date Plan:", date_plan)
-
-# Generate related job titles
-variants = generate_job_variants(job_role)
-
-# Store jobs from all searches
-all_jobs = []
-
-# Initial job search
-for title in variants:
-    print(f"\nSearching for: {title}")
-
-    result = search_jobs.invoke({
-        "job_role": title,
-        "location": search_location
-    })
-
-    if result.get("error"):
-        print("Search Error:", result["error"])
-        continue
-
-    all_jobs.extend(result.get("results", []))
-
-
-# Clean and remove duplicates
-cleaned_jobs = [clean_job(job) for job in all_jobs]
-unique_jobs = remove_duplicate_jobs(cleaned_jobs)
-
-
-# Check whether enough jobs were found
-retry_count = 0
-
-while not check_enough_jobs(unique_jobs):
-
-    next_title = get_next_search_title(job_role, retry_count)
-
-    if next_title is None:
-        print("Maximum search retries reached.")
-        break
-
-    print(f"\nBroadening search: {next_title}")
-
-    result = search_jobs.invoke({
-        "job_role": next_title,
-        "location": search_location
-    })
-
-    retry_count += 1
-
-    if result.get("error"):
-        print("Search Error:", result["error"])
-        continue
-
-    # Add newly found jobs
-    all_jobs.extend(result.get("results", []))
-
-    # Clean and remove duplicates again
+    # Clean and remove duplicates
     cleaned_jobs = [clean_job(job) for job in all_jobs]
     unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
-# Clean all retrieved jobs
-cleaned_jobs = [
-    clean_job(job)
-    for job in all_jobs
-]
+    # Broaden search if not enough jobs are found
+    retry_count = 0
 
-# Remove duplicate jobs
-unique_jobs = remove_duplicate_jobs(cleaned_jobs)
+    while not check_enough_jobs(unique_jobs):
 
-# Analyse required skills
-required_skills = analyze_required_skills(unique_jobs)
+        next_title = get_next_search_title(job_role, retry_count)
 
-print("\nTop Required Skills:")
+        if next_title is None:
+            print("Maximum search retries reached.")
+            break
 
-market_insights = generate_market_insights(required_skills)
+        print(f"Broadening search: {next_title}")
 
-print("\nMarket Insights:")
+        result = search_jobs.invoke({
+            "job_role": next_title,
+            "location": search_location
+        })
 
-for insight in market_insights:
-    print(
-        insight["insight"],
-        "| Confidence:", insight["confidence"],
-        "| Job Count:", insight["job_count"]
-    )
+        retry_count += 1
 
-for skill, count in required_skills:
-    print(skill, ":", count, "job postings")
+        if result.get("error"):
+            print("Search Error:", result["error"])
+            continue
 
-# Analyse job demand
-demand_analysis = analyze_job_demand(unique_jobs)
+        all_jobs.extend(result.get("results", []))
 
-# Identify top hiring companies
-top_hiring_companies = identify_top_hiring_companies(unique_jobs)
-
-print("\nTop Hiring Companies with Hiring Share:")
-
-for company in top_hiring_companies:
-    print(
-        company["company"],
-        "| Jobs:", company["job_count"],
-        "| Hiring Share:", company["hiring_share"], "%"
-    )
-
-print("\nJob Demand Analysis:")
-print("Total Jobs:", demand_analysis["total_jobs"])
-
-print("\nTop Hiring Companies:")
-for company, count in demand_analysis["top_companies"]:
-    print(company, ":", count)
-
-print("\nLocation Distribution:")
-for location, count in demand_analysis["location_distribution"].items():
-    print(location, ":", count)
-
-# Validate salary information
-for job in unique_jobs:
-    salary_status = validate_salary(
-        job["salary_min"],
-        job["salary_max"]
-    )
-
-    job["salary_status"] = salary_status
-
-print("\nSalary Validation Results:")
-
-# Calculate salary statistics
-salary_statistics = calculate_salary_statistics(unique_jobs)
-
-print("\nSalary Statistics:")
-print("Minimum Salary:", salary_statistics["minimum"])
-print("Maximum Salary:", salary_statistics["maximum"])
-print("Average Salary:", salary_statistics["average"])
-print("Median Salary:", salary_statistics["median"])
-
-for job in unique_jobs:
-    print(job["title"], ":", job["salary_status"])
+        cleaned_jobs = [clean_job(job) for job in all_jobs]
+        unique_jobs = remove_duplicate_jobs(cleaned_jobs)
 
 
-market_data = {
-    "total_jobs": len(unique_jobs),
-    "required_skills": required_skills,
-    "salary_statistics": salary_statistics,
-    "top_companies": top_hiring_companies,
-    "demand_analysis": demand_analysis,
-    "market_insights": market_insights,
-    "run_notes": [
-        f"Job role: {job_role}",
-        f"Location: {requested_location}",
-        f"Jobs analysed: {len(unique_jobs)}",
-        f"Search retries: {retry_count}",
-        f"Date range: {date_plan['start_date']} to {date_plan['end_date']}",
-        "Salary statistics use postings with valid salary information."
-    ]
-}
+    # Analyse required skills
+    required_skills = analyze_required_skills(unique_jobs)
 
-final_report = generate_market_report(llm, market_data)
+    # Generate market insights
+    market_insights = generate_market_insights(required_skills)
 
-saved_files = save_market_report(final_report)
+    # Analyse job demand
+    demand_analysis = analyze_job_demand(unique_jobs)
 
-print("\nSaved Report Files:")
-print(saved_files)
+    # Identify top hiring companies
+    top_hiring_companies = identify_top_hiring_companies(unique_jobs)
 
-print("\nFinal Market Report:")
-print(final_report.model_dump())
+    # Validate salary information
+    for job in unique_jobs:
+        job["salary_status"] = validate_salary(
+            job["salary_min"],
+            job["salary_max"]
+        )
+
+    # Calculate salary statistics
+    salary_statistics = calculate_salary_statistics(unique_jobs)
 
 
-print("Enough Jobs Found:", check_enough_jobs(unique_jobs))
-print("Total Search Retries:", retry_count)
+    # Prepare market data
+    market_data = {
+        "total_jobs": len(unique_jobs),
+        "required_skills": required_skills,
+        "salary_statistics": salary_statistics,
+        "top_companies": top_hiring_companies,
+        "demand_analysis": demand_analysis,
+        "market_insights": market_insights,
+        "run_notes": [
+            f"Job role: {job_role}",
+            f"Location: {requested_location}",
+            f"Jobs analysed: {len(unique_jobs)}",
+            f"Search retries: {retry_count}",
+            f"Date range: {date_plan['start_date']} to {date_plan['end_date']}",
+            "Salary statistics use postings with valid salary information."
+        ]
+    }
 
-print("\nJobs Retrieved:", len(all_jobs))
-print("Unique Jobs:", len(unique_jobs))
+    # Generate structured market report
+    final_report = generate_market_report(llm, market_data)
 
-# Display unique jobs
-for job in unique_jobs:
-    print("Job Title:", job["title"])
-    print("Company:", job["company"])
-    print("Location:", job["location"])
-    print("--------------------")
+    # Save report files
+    saved_files = save_market_report(final_report)
+
+
+    return {
+        "job_role": job_role,
+        "requested_location": requested_location,
+        "location_plan": location_plan,
+        "date_plan": date_plan,
+        "all_jobs": all_jobs,
+        "unique_jobs": unique_jobs,
+        "retry_count": retry_count,
+        "market_data": market_data,
+        "final_report": final_report.model_dump(),
+        "saved_files": saved_files,
+    }
