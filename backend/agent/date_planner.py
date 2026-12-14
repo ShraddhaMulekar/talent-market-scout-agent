@@ -1,4 +1,6 @@
+
 from datetime import date, timedelta
+
 
 def plan_date_range(days=30):
     """
@@ -15,7 +17,3 @@ def plan_date_range(days=30):
     }
 
     return date_plan
-
-date_result = plan_date_range()
-
-print("Date Plan:", date_result)

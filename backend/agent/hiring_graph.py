@@ -1,9 +1,19 @@
 from backend.agent.state import HiringState
+from backend.agent.main import run_market_research
+from langchain_google_genai import ChatGoogleGenerativeAI
+import os
+from dotenv import load_dotenv
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt, Command
 from langgraph.checkpoint.memory import MemorySaver
-
 import backend.agent.state as state
+
+load_dotenv()
+
+llm = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    google_api_key=os.getenv("LLM_API_KEY")
+)
 
 def receive_hiring_request(state: HiringState):
     print("Received hiring request...")
@@ -25,6 +35,24 @@ def check_request_clarity(state: HiringState):
         return {"is_clear": True}
 
     return {"is_clear": False}
+
+
+def market_research_node(state: HiringState):
+    print("Starting talent market research...")
+
+    result = run_market_research(
+        job_role=state["job_role"],
+        requested_location=state["location"],
+        llm=llm
+    )
+
+    return {
+        "market_report": result["final_report"],
+        "market_data": result["market_data"],
+        "saved_files": result["saved_files"]
+    }
+
+
 
 def decide_next_step(state: HiringState):
     if state["is_clear"]:
@@ -76,6 +104,7 @@ builder = StateGraph(HiringState)
 builder.add_node("receive_request", receive_hiring_request)
 builder.add_node("check_clarity", check_request_clarity)
 builder.add_node("ask_clarification", ask_clarification)
+builder.add_node("market_research", market_research_node)
 builder.add_edge(START, "receive_request")
 builder.add_edge("receive_request", "check_clarity")
 
@@ -83,10 +112,12 @@ builder.add_conditional_edges(
     "check_clarity",
     decide_next_step,
     {
-        "continue": END,
+        "continue": "market_research",
         "ask_questions": "ask_clarification"
     }
 )
+
+builder.add_edge("market_research", END)
 
 builder.add_edge("ask_clarification", "check_clarity")
 
